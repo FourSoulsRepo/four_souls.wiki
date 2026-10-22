@@ -1,0 +1,67 @@
+# Fuzzing
+
+The rules engine has two Go fuzz targets in `pkg/rules_engine/fuzz_test.go`. They play random games and check after every step that the state is still valid. They catch bugs nobody wrote a test for.
+
+## What one fuzz input does
+
+An input is a seed, a player count and a list of bytes. The game is set up from the seed. At each step the engine lists what the waiting player may do (`Allowed`), and the next byte picks one of those intents. After every step the harness checks:
+
+* the intent the engine offered is accepted (`Step` does not refuse it);
+* `CheckInvariants()` passes: every object is in exactly one place matching its zone, no negative cents or damage, slot tops are in play, and the game is waiting on someone;
+* no player's view contains another player's hand cards (A-07);
+* the engine does not panic, and the run loop settles (the `maxRunSteps` guard turns an endless loop into a panic).
+
+At the end the recorded steps are replayed from the same setup and every checksum must match (A-08).
+
+A game is capped at `maxFuzzSteps` (2000) steps. Every step hashes the whole state, so longer inputs only slow the fuzzer down.
+
+## Targets
+
+* `FuzzAllCards` — every card in the fuzz sets can show up.
+* `FuzzFocused` — the given cards are put into every player's play area at the start, so their abilities come up often. Use it for a new card. The focused game is not replayed, because a replay starts without those items.
+* `FuzzSets` (in `pkg/rules_engine/cards`) — the same checks with the real card sets, all of them together. The room deck and the deck ratios are on in some games.
+* `FuzzFocusedSets` (same package) — `FuzzSets` with only the sets named in `FOUR_SOULS_SETS`, the room deck on in most games. Use it for a new set: `SETS=b2,r` puts the Base Game with Requiem, so the new cards come up often. It keeps its own corpus, so a run fuzzes new inputs at once instead of replaying the big `FuzzSets` corpus first.
+
+## Simulations
+
+`TestSimulations` (in `pkg/rules_engine/cards`) plays whole games with random legal moves for 2, 3 and 4 players and checks the invariants after every step. It prefers acting over passing, so most games end with a winner. CI plays 100 games; locally:
+
+```sh
+cd pkg/rules_engine
+FOUR_SOULS_SIMS=3000 go test -count=1 -timeout 30m -run TestSimulations ./cards/
+```
+
+3000 games take a few minutes.
+
+## Running
+
+CI runs only the seed corpus, as normal tests (`go test ./...`). Real fuzzing runs on your machine. From the repo root:
+
+```sh
+make fuzz                          # fuzz-engine, then fuzz-sets, 10 minutes each
+make fuzz-sets FUZZTIME=2m
+make fuzz-focused FOCUS=razor,d6   # cards of the engine's test sets
+make fuzz-new SETS=b2,r            # a new set with the Base Game
+make sims SIMS=3000
+```
+
+Or by hand, from `pkg/rules_engine`:
+
+```sh
+go test -run '^$' -fuzz=FuzzAllCards -fuzztime=10m -fuzzminimizetime=5s .
+FOUR_SOULS_FOCUS=razor,d6 go test -run '^$' -fuzz=FuzzFocused -fuzztime=5m -fuzzminimizetime=5s .
+```
+
+`FOUR_SOULS_FOCUS` takes card refs separated by commas.
+
+The log sometimes shows `0/sec` for a while, right after `new interesting` grows. That is the fuzzer shrinking the new input; those runs are not counted. `-fuzzminimizetime=5s` keeps those pauses short (the default is a minute).
+
+## When it fails
+
+Go writes the failing input to `testdata/fuzz/<Target>/<hash>` and prints the command to rerun it:
+
+```sh
+go test -run 'FuzzAllCards/<hash>' .
+```
+
+Fix the bug, then either keep the file, which makes it part of the seed corpus that CI runs, or better, turn it into a small rules test or a [situation payload](Situation-payload) that shows the bug clearly.

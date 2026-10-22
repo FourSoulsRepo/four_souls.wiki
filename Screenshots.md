@@ -1,0 +1,82 @@
+# Screenshots
+
+`make screenshots` captures every screen into `.cache/screenshots/screen-*.png`. Use it to check UI changes during development.
+
+The folder is git-ignored: the UI changes often, and images would bloat the repository. Screenshots go into the docs once the UI settles.
+
+Screenshots are taken by the Playwright UI tests in `e2e/` (see [Frontend tests](Frontend-tests)): `make screenshots` runs `make e2e` with `SCREENSHOTS=1`, and each test calls `shot(page, name)` where a screen is worth a picture.
+
+1. Vite serves the frontend with `?fake`.
+2. That flag loads `frontend/src/fakeBridge.ts`, which installs fake Wails bindings, so no Go process or real window is needed. The fixture is loaded only by the Vite dev server; release builds never contain it.
+3. Playwright (headless Chromium, 1024×768 like the app window) opens the page.
+
+Playwright lives in `e2e/`, not in `frontend/`, so normal frontend installs and release builds never download Chromium.
+
+The fixture copies the fan-game notice. `internal/legal` has a test that fails when the two drift apart.
+
+| Screen | File |
+|--------|------|
+| Splash with the fan-game notice | `screen-splash.png` |
+| Main menu with versions | `screen-menu.png` |
+| Main menu, Play group open | `screen-menu-play.png` |
+| LAN screen with a typed address | `screen-lan.png` |
+| LAN screen: rejoin a game in progress | `screen-lan-rejoin.png` |
+| Online screen with Recent | `screen-online.png` |
+| Main menu offering Rejoin | `screen-menu-rejoin.png` |
+| Settings | `screen-settings.png` |
+| Host a game, detailed setup | `screen-host.png` |
+| Game list on a server | `screen-games.png` |
+| Table before the game | `screen-table.png` |
+| Card gallery: image and blank cards (dev only) | `screen-cards.png` |
+| Zoomed card | `screen-card-zoom.png` |
+| Game table, 2 players, 1280×720 | `screen-table-2p.png` |
+| Game table, 4 players, 1280×720 | `screen-table-4p.png` |
+| Dice roll effect | `screen-effect-dice.png` |
+| Your turn: playable cards highlighted | `screen-actions.png` |
+| A card's action menu (touch) | `screen-action-menu.png` |
+| The stack, seen by a player who may respond | `screen-stack.png` |
+| History, turn badge, what is left this turn | `screen-history.png` |
+| First start: choose a nickname | `screen-welcome.png` |
+| Paused: waiting for a player who left | `screen-paused.png` |
+| Connection lost, with Reconnect | `screen-connection-lost.png` |
+| Game over: the winner and the record | `screen-game-over.png` |
+| A saved game's table: who is back | `screen-saved-game.png` |
+| History strip with attack and loot badges | `screen-history-strip.png` |
+| History strip: hovering an icon shows its card | `screen-history-strip-hover.png` |
+| Ability dialog: a card with several abilities | `screen-ability-dialog.png` |
+| Own turn: buys and attacks left on their icons | `screen-turn-left.png` |
+| History strip: damage a player takes names its card | `screen-history-strip-taken-damage.png` |
+| Damage shots on their way to their targets | `screen-damage-shots.png` |
+| Damage bursts on every target at once | `screen-damage-bursts.png` |
+| Hurt health in red | `screen-damage-red-hp.png` |
+| A skull on a dying monster | `screen-death-skull.png` |
+| Playable hand cards glow green | `screen-hand-glow.png` |
+| A hovered hand card rises large | `screen-hand-hover.png` |
+| A monster's zoom right beside it | `screen-monster-hover.png` |
+| Keyword tips beside a zoomed card | `screen-zoom-tips.png` |
+| Prompt banner: your turn | `screen-prompt-your-turn.png` |
+| Prompt banner: waiting for another player | `screen-prompt-waiting.png` |
+| Prompt banners: respond, choose, discard, order, throw | `screen-prompt-*.png` |
+| Picking a target: answers glow, the rest dims | `screen-prompt-pick.png` |
+| Own aim: the banner names the card | `screen-prompt-aim.png` |
+| Board glows: your move; hourglass on the asked seat | `screen-priority-mine.png`, `screen-priority-respond.png` |
+| No glow while waiting; hourglass on the other seat | `screen-priority-waiting.png`, `screen-priority-respond-waiting.png` |
+| An unusable card's zoom says why | `screen-zoom-why.png` |
+| A click on an unusable card says why | `screen-why-click.png` |
+| A choice: big cards over the dimmed board | `screen-choice-big.png` |
+| A choice hidden to view the board | `screen-choice-view-board.png` |
+| First-player roll: waiting for the first throw | `screen-first-roll-waiting.png` |
+| First-player roll: one die thrown | `screen-first-roll-one-die.png` |
+| First-player roll: a tie rolls again | `screen-first-roll-tie.png` |
+| First-player roll: who goes first | `screen-first-roll-winner.png` |
+| First-player roll in the history | `screen-first-roll-history.png` |
+| A lasting item: a green ATK, its sum in the zoom | `screen-stats-lasting.png` |
+| An effect of this turn: an icon on the character | `screen-stats-temporary.png` |
+| A character's zoom with its ATK sum | `screen-stats-sum.png` |
+| Hovering an effect icon zooms its card | `screen-stats-icon.png` |
+| A monster's raised dice and its sum | `screen-stats-monster.png` |
+| A next-roll boost: an icon with a small die | `screen-stats-next-roll.png` |
+| An aimed attack: what the roll needs | `screen-stats-odds.png` |
+| A thrown roll names its changes | `screen-stats-roll.png` |
+
+When a screen is added, call `shot` in its test and add a row here.

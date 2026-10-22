@@ -1,0 +1,33 @@
+* [Home](Home)
+
+**Players**
+
+* [First start](First-start)
+* [Playing over the internet](Playing-over-the-internet)
+
+**Server admins**
+
+* [Dedicated server on a VPS](Dedicated-server-on-a-VPS)
+* [Server as a systemd service](Server-as-a-systemd-service)
+* [Server in Docker](Server-in-Docker)
+* [Server with Docker Compose and Caddy](Server-with-Docker-Compose-and-Caddy)
+
+**Developers**
+
+* [Repo layout](Repo-layout)
+* [Build modes](Build-modes)
+* [Linters](Linters)
+* [Screenshots](Screenshots)
+* [Client](Client)
+* [Animations](Animations)
+* [Layers](Layers)
+* [Frontend tests](Frontend-tests)
+* [Internal builds](Internal-builds)
+* [Releases](Releases)
+* [Card data tools](Card-data-tools)
+* [Rules engine](Rules-engine)
+* [Effect blocks](Effect-blocks)
+* [Adding a card](Adding-a-card)
+* [Situation payload](Situation-payload)
+* [Fuzzing](Fuzzing)
+* [Server](Server)

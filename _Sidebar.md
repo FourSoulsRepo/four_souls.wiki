@@ -11,10 +11,18 @@
 * [Server as a systemd service](Server-as-a-systemd-service)
 * [Server in Docker](Server-in-Docker)
 * [Server with Docker Compose and Caddy](Server-with-Docker-Compose-and-Caddy)
+* [Server from a local build](Server-from-a-local-build)
+
+**Translators**
+
+* [Translate the interface](Translate-the-interface)
+* [Translate cards](Translate-cards)
+* [Translating with an AI agent](Translating-with-an-AI-agent)
 
 **Developers**
 
 * [Repo layout](Repo-layout)
+* [Developer setup](Developer-setup)
 * [Build modes](Build-modes)
 * [Linters](Linters)
 * [Screenshots](Screenshots)

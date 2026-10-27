@@ -13,9 +13,10 @@ WebSocket (ws.go) ──Conn──▶ Client ──▶ Hub (lobby goroutine)
 * **Hub** owns the lobby: hello, the game list, tables, ready checks, saved games. Only its goroutine touches that state; everything reaches it as a request on a channel.
 * **Room** owns one game: the ban and pick phase, then the engine game. Only its goroutine touches the engine.
 * **Client.Receive** sends a message to the hub until the client's game starts, then straight to its room.
-* **Server** (`server.go`) is the HTTP server with `/ws`, `/record`, `/healthz` and `/seat`; `cmd/server` and the app's Host binding both start it.
+* **Server** (`server.go`) is the HTTP server with `/ws`, `/record`, `/healthz`, `/seat` and `/status`; `cmd/server` and the app's Host binding both start it.
 * **`/healthz`** (`health.go`, 8.19) answers 200 while the hub goroutine runs a request within two hub seconds, else 503. Docker's healthcheck asks it; it tells nothing about games.
 * **`/seat?token=…`** (`seat.go`, 15.99) answers a `protocol.SeatInfo`: whether the token holds a seat at a table or in a game that has not finished, with the game's id and host. A restarted app asks it before the menu offers Rejoin. A malformed token is never looked up. It sends `Access-Control-Allow-Origin: *`: only the token's holder learns anything, and the e2e tests' fake bridge asks it from a browser page.
+* **`/status`** (`status.go`, 15.100) answers a `protocol.ServerStatus`: `open`, the tables with a free seat; started games are not counted. The Online screen asks every Recent server when it opens, to show which are up. It tells no more than the lobby's game list and sends `Access-Control-Allow-Origin: *` like `/seat`. Both wait for the hub through `askHub`, which answers 503 when the lobby is stuck or stopping.
 
 ## A game's life
 
@@ -28,6 +29,7 @@ WebSocket (ws.go) ──Conn──▶ Client ──▶ Hub (lobby goroutine)
 7. At the end the record is closed and its players may download it.
 8. A dedicated server that stops keeps every table and game in `<saves>/restart/`; the next start brings them back (`restart.go`, ADR 019). A game from another engine must load and save back to the same bytes (`engine.Resume`); else it ends and its players hear why when they return.
 9. Idle limits end a game nobody is connected to, or one past its longest time (`limits.go`, 8.25). Each room checks once a minute on the hub's clock; tests pass a fake one.
+10. The host may end the game at any moment before it is over (`end`, 19.84). `Room.end` refuses any other seat with `not_host`, then stops the room like an idle limit (`endWith`): connected players get the `game_ended` notice, the others when they come back, and the record ends unfinished. On a dedicated server this is the only way to stop a game at once; leaving only pauses it.
 
 ## Automatic answers
 
@@ -79,21 +81,36 @@ Step 8.12 checked every message the server sends for hidden cards. Hidden means:
 | `presence` | another seat's aim and hover (15.35) | Spots are public cards, players, decks, stack items, or the sender's hand slot; a hidden object is dropped by the server (`TestPresenceHidesHandCards`). |
 | `error` | code, message, rule | Engine refusals name only cards in play; an activation checks the zone before it names the card. |
 | `/seat` | whether a token holds a live seat, its game and host (15.99) | Only the token's holder knows the token; any other token is "not live". |
+| `/status` | how many tables have a free seat (15.100) | A number only; any lobby client sees the games themselves. |
 | `/record` | the match record (all hidden info) | Only to the game's players, only after the game is over (RP-05); `TestDownloadRecord`. |
 
 Rules that keep it so:
 
 * A random pick over hidden cards (Boomerang, Ring of Flies) leaves its option labels empty; `EvRandomPick` sends the label to everyone.
-* Questions (`Prompt.Text`) are fixed card text, so they are public.
+* Questions (`Prompt.Text`) are fixed keys of card text, so they are public; a value that names a card is that question's own card.
 * The collection check compares whole set codes, never the dealt decks (CD-03).
 * Card text for outdated clients (CD-09) is not built yet; when it is, it must answer only for cards the client may see.
 * The fuzz check `checkNoLeaks` fails when any view names an object that sits in a deck, or a stack item from a deck.
 
 Found and fixed: an `activate` intent with an unknown object ID made the engine panic, which stopped the whole server. It is now refused (`TestUnknownObjectsAreRefused`).
 
+## Rollback
+
+`rollback.go` (ADR 020, 17.3). A game whose `Options.Rollback` is set keeps a base state (`Room.base`, the engine's `Save`) and the live steps since it (`Room.live`: step number, intent and checksum; no events). The base is the game's start, a loaded save, or the state a restart kept when the history did not survive it (`setBase`, below). A game without the mode keeps nothing.
+
+A seated player sends `rollback` with a step number. In Godmode (`god`) any player may, the author too, for any live step, until the game is over; not while the game is paused. The room rebuilds the game with `engine.ReplayFrom(base, steps before the target)`; a checksum that differs refuses the rollback and the game goes on. The steps from the target on leave the live list. Refusals are error `rollback`.
+
+The rollback takes the next step number itself (`Room.step` and `Room.steps` both count it), so step numbers never repeat and the server's numbers stay the record's. Every client gets one update with `rollback` (who, the target, how many live steps it undid) and no events; the app jumps to it. "Wait for my turn" is turned off for everyone, since it would pass the restored prompt away. Passes the server makes for a player who can only pass come after, as new steps in their own update. Each update of such a game carries `rollback_mode` and `rollback_from`, the first step a rollback may target.
+
+The record keeps every step; a `rollback` line follows (`record.Writer.Rollback`). `record.Record.Live` drops the undone steps, so a replay from the setup with them rebuilds the game (`TestGodmodeRollback`). The game list (`GameInfo.rollback`), the table's options, saves and restart files carry the mode. Soft is below.
+
+Soft (`soft`, 17.4) adds barriers and a vote. Each live step keeps whether one of its events is a barrier (`engine.Barrier`, ADR 020, item 4). `rollbackFrom` is then the first step after the last barrier, and a target must also not be a lone pass or throw (`isTarget`). Each update lists the targets with their authors (`rollback_steps`, `targets`), in Godmode too since 17.7: the app's one Undo button undoes the last of them. A play and the answers it asks first are one move (17.7): a live step keeps `asks` when the game then waits for its author to answer what a loot play or an activation asks before the card goes on the stack (`asksFirst`: a mode, a target, or the ability a loot card copies), and the next step is then an `answer`, which is no target. A target's `last` is its last answer, so the app can name the move from that update (17.8). An attack's target is asked after a priority window, so it stays a move of its own. A restart's replay finds the answers again. The target's author never rolls back alone: a `rollback` from them is refused unless it sets `ask`. Another player's `rollback`, or the author's ask, opens a vote (`softVote`); an opener who is not the author votes yes at once. Voters are the connected seats other than the author; more than half must say yes (`need`). `tally` ends the vote as soon as the majority is reached (the rollback runs as in Godmode, `rollBackTo`) or out of reach (`declined`). While a vote is open the game waits: intents are refused, no automatic passes run, and the response timer stops. With the response timer on, the vote gets the same seconds (`voteUp`) and running out declines it. The opener may cancel it (`rollback_cancel`); a player who leaves pauses the game, and the pause ends the vote. A vote that ends with no rollback sends `rollback_end` with why, then the held passes and a fresh response timer. Nothing about a vote goes into the record; a passed vote writes the usual `rollback` line.
+
+A server restart (17.5, ADR 020, item 10) keeps the history when it can. `keepHistory` writes the base, its step number and the live steps (number, intent, checksum, barrier flag) into the restart file (`base`, `base_step`, `live`, all `omitempty`; a Disabled game writes none). On load `restoreHistory` first makes the kept state the base, then `replayKept` resumes the old base with `engine.Resume`, applies the live steps with `Step` and saves: the same bytes as the kept state keep the old base and live steps, so a rollback reaches past the restart. The old per-step checksums are not compared, since a new engine may sum otherwise; the live steps take the new engine's checksums for later rollbacks, and a step stays a Soft barrier if it was one or is one now. A base that does not resume, an intent the engine cannot read or refuses, other final bytes, or a file without the history (written before 17.5) leave the kept state as the base: the restart is a barrier. Then `Room.cut` is the restart's step, and every update carries it as `rollback_cut`; the app adds one row "The server restarted; no rollback before this" for it. An open Soft vote is not kept.
+
 ## Tests
 
-* `hub_test.go`, `setup_test.go`, `flow_test.go`, `pause_test.go`, `records_test.go`, `saves_test.go`, `presence_test.go`: in-memory connections.
+* `hub_test.go`, `setup_test.go`, `flow_test.go`, `pause_test.go`, `records_test.go`, `saves_test.go`, `presence_test.go`, `rollback_test.go`, `soft_test.go`, `restart_rollback_test.go`: in-memory connections.
 * `integration_test.go`: whole games of bots over real WebSockets, a drop and a reconnect, a save and a load; every record must replay in the engine. Under `-race` only the 2-player game runs.
 * `internal/protocol/testdata/golden.jsonl` pins the JSON of every message: rename or remove a field, bump `protocol.Version`; then `go test ./internal/protocol -update`.
 * Timers count `Hub.second`, so tests make a second one millisecond.

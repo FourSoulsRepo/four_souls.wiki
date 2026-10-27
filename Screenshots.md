@@ -2,6 +2,10 @@
 
 `make screenshots` captures every screen into `.cache/screenshots/screen-*.png`. Use it to check UI changes during development.
 
+`make screenshots LOCALE=qps` takes them in the test language (ADR 021) into `.cache/screenshots/qps/`; other codes work the same way. The variable is `LOCALE`, not `LANG`, which the shell sets.
+
+`make screenshots LOCALE=xx` with a file `frontend/src/locales/xx.json` shows that file's lines on every screen, English where a line is missing; a translator checks them by eye ([Client](Client#translation-checks)). The tests read the same file, so they still find each text. Card names follow card_db's `text.xx.name`: `LOCALE=ru` has no interface file, so it shows English screens with Russian card names.
+
 The folder is git-ignored: the UI changes often, and images would bloat the repository. Screenshots go into the docs once the UI settles.
 
 Screenshots are taken by the Playwright UI tests in `e2e/` (see [Frontend tests](Frontend-tests)): `make screenshots` runs `make e2e` with `SCREENSHOTS=1`, and each test calls `shot(page, name)` where a screen is worth a picture.
@@ -23,6 +27,7 @@ The fixture copies the fan-game notice. `internal/legal` has a test that fails w
 | LAN screen: rejoin a game in progress | `screen-lan-rejoin.png` |
 | Online screen with Recent | `screen-online.png` |
 | Main menu offering Rejoin | `screen-menu-rejoin.png` |
+| Online screen: Recent servers up and down | `screen-online-status.png` |
 | Settings | `screen-settings.png` |
 | Host a game, detailed setup | `screen-host.png` |
 | Game list on a server | `screen-games.png` |
@@ -78,5 +83,15 @@ The fixture copies the fan-game notice. `internal/legal` has a test that fails w
 | A next-roll boost: an icon with a small die | `screen-stats-next-roll.png` |
 | An aimed attack: what the roll needs | `screen-stats-odds.png` |
 | A thrown roll names its changes | `screen-stats-roll.png` |
+| Godmode: the Undo button under the History title | `screen-rollback-undo.png` |
+| The author rolled back: undone rows greyed, the rollback row | `screen-rollback-undone.png` |
+| Another player rolled back | `screen-rollback-other.png` |
+| Host a game: the rollback mode with its hint | `screen-host-rollback.png` |
+| Soft: a voter sees the rollback vote | `screen-rollback-vote.png` |
+| Soft: the player who opened the vote | `screen-rollback-vote-opener.png` |
+| Soft: the author asked; their status | `screen-rollback-ask-status.png` |
+| Soft: the author's button reads "Ask to undo" | `screen-rollback-ask.png` |
+| Soft: Undo greyed after a roll; the note says why | `screen-rollback-undo-greyed.png` |
+| End turn glows green: nothing left to do | `screen-end-turn-idle.png` |
 
 When a screen is added, call `shot` in its test and add a row here.

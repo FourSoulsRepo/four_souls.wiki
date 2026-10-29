@@ -2,6 +2,8 @@
 
 Notes for the Four Souls fan game: a desktop network card game for 2–4 players, built with Wails (Go + React/TypeScript).
 
+![A four-player game on the table](images/screen-table-4p.png)
+
 Pick your group: players, people who run a game server, translators, or developers. Developer pages describe the current code. Decisions live in `docs/architecture/` (ADRs); user-visible behavior in `docs/use-cases/`; the plan in `docs/roadmap.md`.
 
 ## Players
@@ -16,6 +18,7 @@ Pick your group: players, people who run a game server, translators, or develope
 * [Server in Docker](Server-in-Docker) — one Dockerfile builds the latest release.
 * [Server with Docker Compose and Caddy](Server-with-Docker-Compose-and-Caddy) — HTTPS on your domain.
 * [Server from a local build](Server-from-a-local-build) — your own binary in the Docker setup.
+* [Load test](Load-test) — play whole games against your server and see how much it takes.
 
 ## Translators
 
@@ -28,6 +31,7 @@ Pick your group: players, people who run a game server, translators, or develope
 * [Repo layout](Repo-layout) — where everything lives and why.
 * [Developer setup](Developer-setup) — one script installs the tools; `make doctor` checks them.
 * [Build modes](Build-modes) — embedded vs. external files, versions, platforms.
+* [Profiling](Profiling) — runtime traces and profiles behind the `trace` build tag.
 * [Linters](Linters) — strict Go and frontend linting, and how to run it.
 * [Screenshots](Screenshots) — capture the UI without a real window.
 * [Client](Client) — how the React client is put together: store, lobby, playback, table.
@@ -43,3 +47,4 @@ Pick your group: players, people who run a game server, translators, or develope
 * [Situation payload](Situation-payload) — sandbox situations and rules tests.
 * [Fuzzing](Fuzzing) — random games that check the engine state.
 * [Server](Server) — how the lobby, game rooms and transport fit together.
+* [Banned cards](Banned-cards) — cards no game deals, and how to lift a ban.

@@ -4,6 +4,7 @@
 
 * [First start](First-start)
 * [Playing over the internet](Playing-over-the-internet)
+* [Challenges](Challenges)
 
 **Server admins**
 
@@ -39,6 +40,7 @@
 * [Effect blocks](Effect-blocks)
 * [Adding a card](Adding-a-card)
 * [Situation payload](Situation-payload)
+* [Website wasm](Website-wasm)
 * [Fuzzing](Fuzzing)
 * [Server](Server)
 * [Banned cards](Banned-cards)

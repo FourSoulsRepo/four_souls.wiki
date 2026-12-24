@@ -6,6 +6,9 @@
 * [Playing over the internet](Playing-over-the-internet)
 * [Challenges](Challenges)
 * [Playing with bots](Playing-with-bots)
+* [Diagnostics](Diagnostics)
+* [Giving cents](Giving-cents)
+* [Controls tutorial](Controls-tutorial)
 
 **Server admins**
 
@@ -37,12 +40,14 @@
 * [Internal builds](Internal-builds)
 * [Releases](Releases)
 * [Card data tools](Card-data-tools)
-* [Rules engine](Rules-engine)
-* [Effect blocks](Effect-blocks)
+* [Rules engine](https://github.com/FourSoulsRepo/rules_engine/blob/main/docs/wiki/Rules-engine.md)
+* [Effect blocks](https://github.com/FourSoulsRepo/rules_engine/blob/main/docs/wiki/Effect-blocks.md)
 * [Adding a card](Adding-a-card)
-* [Situation payload](Situation-payload)
+* [Situation payload](https://github.com/FourSoulsRepo/rules_engine/blob/main/docs/wiki/Situation-payload.md)
 * [Website wasm](Website-wasm)
-* [Fuzzing](Fuzzing)
+* [Fuzzing](https://github.com/FourSoulsRepo/rules_engine/blob/main/docs/wiki/Fuzzing.md)
+* [Fuzz and sequence tests](Fuzz-and-sequence-tests)
 * [Bots](Bots)
 * [Server](Server)
 * [Banned cards](Banned-cards)
+* [Test timings](Test-timings)

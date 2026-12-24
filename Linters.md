@@ -4,10 +4,10 @@ Both linters are strict and include security rules. CI fails on any finding.
 
 ## Go: golangci-lint
 
-Config: `.golangci.yml` (golangci-lint config v2), shared by every module.
+Config: `.golangci.yml` (golangci-lint config v2), shared by every game module. The rules engine (`pkg/rules_engine`, a submodule) is linted in its own repo with a copy of this file (ADR 047); `mise run lint` here skips it.
 
 ```sh
-make lint
+mise run lint
 ```
 
 Enabled groups:
@@ -16,20 +16,17 @@ Enabled groups:
 * Correctness: `errcheck` (with type assertions and blank checks), all of `govet`, `staticcheck`, `nilerr`, `exhaustive`, `forcetypeassert`, `contextcheck`, `containedctx` and others.
 * Style: `revive`, `misspell`, `godot`, `whitespace`; formatters `gofumpt` and `goimports`.
 
-`depguard` encodes architecture rules: `pkg/` modules never import the app or Wails, and the rules engine never imports `os`, `net`, `time` or `math/rand`.
+`depguard` encodes architecture rules: `pkg/` modules never import the app or Wails, and the rules engine never imports `os`, `net`, `time` or `math/rand`. The engine's rule lives in the engine repo's `.golangci.yml`. Two more keep the server's parts apart: `bot-honest` (a bot never imports the server, `pkg/server/internal/world` or a card set) and `no-enginetest` (the server and the bots never import `enginetest`). The rules match files by path; `TestDepguardGlobs` in the root package fails when a glob of theirs matches no Go file, as after a package moves (GR-82, ADR 054).
 
-golangci-lint must be built with a Go version at least as new as your local toolchain. An older binary fails with errors like "export data version 4 is greater than maximum supported version". `scripts/setup.sh` builds the right one into the project cache, `.cache/bin/golangci-lint`, and `make lint` uses it when it is there ([Developer setup](Developer-setup)); `make doctor` checks its version and its Go. The version is `GOLANGCI_LINT_VERSION` in `scripts/versions.env`, the one source for the script, `make doctor` and CI. By hand:
+golangci-lint must be built with a Go version at least as new as your local toolchain. An older binary fails with errors like "export data version 4 is greater than maximum supported version". So `mise.toml` names it as a Go package, `go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint`, and mise builds it from source with the repo's Go ([Developer setup](Developer-setup)); `mise run doctor` checks its Go. Its version there is the one source for the script, `mise run doctor` and CI. mise keeps that build when Go is raised later; then rebuild it:
 
 ```sh
-. scripts/versions.env
-GOBIN=$PWD/.cache/bin GOWORK=off go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$GOLANGCI_LINT_VERSION
+mise install -f go:github.com/golangci/golangci-lint/v2/cmd/golangci-lint
 ```
-
-`make lint GOLANGCI=…` picks another binary.
 
 ## Shell: shellcheck
 
-`make lint` also runs `shellcheck -x` on `scripts/*.sh` and `release/*.sh` when shellcheck is installed; without it, it says so and skips them. The developer profile of the setup script installs it.
+`mise run lint` also runs `shellcheck -x` on `scripts/*.sh` and `release/*.sh` when shellcheck is installed; without it, it says so and skips them. It is a tool of `mise.toml`: the developer profile of the setup script installs it, the translator profile does not.
 
 ## Frontend: ESLint
 

@@ -22,7 +22,7 @@ install -m 755 four-souls-server-linux-amd64/four_souls_server /usr/local/bin/
 Or build it yourself on any machine with Go (version in `go.mod`), for the server's CPU, and copy it with `scp`:
 
 ```sh
-CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -tags embed -o four_souls_server ./cmd/server   # or GOARCH=arm64
+CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -tags embed -o four_souls_server ./pkg/server/cmd/server   # or GOARCH=arm64
 ```
 
 ## 2. Try it
@@ -64,6 +64,24 @@ FOUR_SOULS_RETENTION=60
 EOF
 systemctl restart four-souls
 ```
+
+For the help page on port 80 ([Dedicated server on a VPS](Dedicated-server-on-a-VPS#help-page-in-a-browser)), add `FOUR_SOULS_WEB_PORT=80` there. The `four-souls` user may bind port 80 only with a capability: uncomment `AmbientCapabilities=CAP_NET_BIND_SERVICE` in the unit, then `systemctl daemon-reload` and restart. Open port 80 in the firewall.
+
+## Memory
+
+The unit is sized for a 1 CPU, 1 GB VPS: the server may use 768 MB (`MemoryMax=768M`, no swap), and `GOMEMLIMIT=576MiB` tells Go to stay under about 75% of that. Why: [Memory and CPU](Dedicated-server-on-a-VPS#memory-and-cpu).
+
+On a bigger VPS, raise both. `GOMEMLIMIT` and `GOGC` go into `/etc/four-souls.env`, which wins over the unit; `MemoryMax` goes into an override, so a new unit file keeps it:
+
+```sh
+echo 'GOMEMLIMIT=1152MiB' >> /etc/four-souls.env
+systemctl edit four-souls          # add the two lines below, save
+#   [Service]
+#   MemoryMax=1536M
+systemctl restart four-souls
+```
+
+A server that goes over `MemoryMax` is killed and restarted; as after any crash, its running games come back from their last checkpoint, up to a minute old (ADR 019, item 11).
 
 ## Updating
 

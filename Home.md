@@ -11,13 +11,16 @@ Pick your group: players, people who run a game server, translators, or develope
 * [First start](First-start) — getting past the macOS and Windows warnings; Linux packages.
 * [Playing over the internet](Playing-over-the-internet) — virtual LAN (Tailscale, ZeroTier, Radmin VPN, Hamachi) or port forwarding.
 * [Challenges](Challenges) — two players together against Pilfering Krampus or Mischievous The Haunt: hosting, rules, the table.
-* [Playing with bots](Playing-with-bots) — seat standard or hard bots on free seats; how they show at the table.
+* [Playing with bots](Playing-with-bots) — seat standard or hard bots on free seats; how they show at the table; 2 vs 2 in teams.
+* [Diagnostics](Diagnostics) — the game is slow: run `--diagnose` and send the report.
+* [Giving cents](Giving-cents) — offer some of your ¢ to another player; they accept or decline.
+* [Controls tutorial](Controls-tutorial) — a guided game that shows a table player the app's controls.
 
 ## Server admins
 
 * [Dedicated server on a VPS](Dedicated-server-on-a-VPS) — rent a server and host games for friends.
 * [Server as a systemd service](Server-as-a-systemd-service) — the server binary, started by systemd.
-* [Server in Docker](Server-in-Docker) — one Dockerfile builds the latest release.
+* [Server in Docker](Server-in-Docker) — the release image from GHCR, or one Dockerfile builds it.
 * [Server with Docker Compose and Caddy](Server-with-Docker-Compose-and-Caddy) — HTTPS on your domain.
 * [Server from a local build](Server-from-a-local-build) — your own binary in the Docker setup.
 * [Load test](Load-test) — play whole games against your server and see how much it takes.
@@ -31,7 +34,7 @@ Pick your group: players, people who run a game server, translators, or develope
 ## Developers
 
 * [Repo layout](Repo-layout) — where everything lives and why.
-* [Developer setup](Developer-setup) — one script installs the tools; `make doctor` checks them.
+* [Developer setup](Developer-setup) — one script installs the tools; `mise run doctor` checks them.
 * [Build modes](Build-modes) — embedded vs. external files, versions, platforms.
 * [Profiling](Profiling) — runtime traces and profiles behind the `trace` build tag.
 * [Linters](Linters) — strict Go and frontend linting, and how to run it.
@@ -43,12 +46,14 @@ Pick your group: players, people who run a game server, translators, or develope
 * [Internal builds](Internal-builds) — the app for play tests with friends.
 * [Releases](Releases) — version tags, draft releases, archives.
 * [Card data tools](Card-data-tools) — where card data and images come from.
-* [Rules engine](Rules-engine) — map of the engine code and its main rules.
-* [Effect blocks](Effect-blocks) — the blocks cards are built from.
+* [Rules engine](https://github.com/FourSoulsRepo/rules_engine/blob/main/docs/wiki/Rules-engine.md) — map of the engine code and its main rules.
+* [Effect blocks](https://github.com/FourSoulsRepo/rules_engine/blob/main/docs/wiki/Effect-blocks.md) — the blocks cards are built from.
 * [Adding a card](Adding-a-card) — write and test a card, or a whole fan set.
-* [Situation payload](Situation-payload) — sandbox situations and rules tests.
+* [Situation payload](https://github.com/FourSoulsRepo/rules_engine/blob/main/docs/wiki/Situation-payload.md) — sandbox situations and rules tests.
 * [Website wasm](Website-wasm) — the rules website: the engine in the browser, the page, its routes and links, build, size, deploy.
-* [Fuzzing](Fuzzing) — random games that check the engine state.
+* [Fuzzing](https://github.com/FourSoulsRepo/rules_engine/blob/main/docs/wiki/Fuzzing.md) — random games that check the engine state.
+* [Fuzz and sequence tests](Fuzz-and-sequence-tests) — the game's fuzz targets, and random hub and room sequences.
 * [Bots](Bots) — bot levels, their worlds, card values, server options, a new set's rule, and the arena that measures them.
 * [Server](Server) — how the lobby, game rooms and transport fit together.
 * [Banned cards](Banned-cards) — cards no game deals, and how to lift a ban.
+* [Test timings](Test-timings) — how long each test run took, kept for every run.
